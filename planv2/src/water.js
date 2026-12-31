@@ -6,7 +6,7 @@ import {waterMaterial,waveTexture} from './water-shader.js';
 // Heights and areas are in world metres. Match by (node name, material name)
 // so all three ZHHF water bodies can share the 'Pond' material.
 const sites=[
- {id:'lake',kind:1,node:'中心湖泊',material:'Pond',height:.08,area:[1000,30000],range:160,reflection:95},
+ {id:'lake',kind:1,node:'中心湖泊',material:'Pond',height:-1.65,area:[1000,30000],range:160,reflection:95},
  {id:'poolEast',kind:2,node:'图书馆东池',material:'Pond',height:.08,area:[200,8000],range:95,reflection:60},
  {id:'poolWest',kind:3,node:'图书馆西池',material:'Pond',height:.08,area:[200,8000],range:95,reflection:60}
 ];
@@ -50,8 +50,10 @@ export function campusWater(renderer,scene,coarse){
  function register(mesh){
     if(!mesh.isMesh||!mesh.material?.isMeshStandardMaterial)return;
     const name=normalizedName(mesh.parent.userData.name??mesh.parent.name);
-    const site=sites.find(s=>normalizedName(s.node)===name&&s.material===mesh.material.name);
-    if(!site)return;
+    const config=sites.find(s=>normalizedName(s.node)===name&&s.material===mesh.material.name);
+    if(!config)return;
+    const height=mesh.parent.userData.height;
+    const site=Number.isFinite(height)?{...config,height}:config;
     const surface=topTriangles(mesh,site);
     if(!surface){
        console.warn('水面顶面与地图登记不符',site.node,site.material);

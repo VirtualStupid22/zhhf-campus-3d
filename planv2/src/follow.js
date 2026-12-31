@@ -148,7 +148,10 @@ export function thirdPerson(scene,{world,actor,motor}){
     const fovRate=ride&&!first&&!near?18:13;
     const fov=spawn||changed?targetFov:T.MathUtils.lerp(camera.fov,targetFov,1-Math.exp(-dt*fovRate));
     const finalFov=Math.abs(targetFov-fov)<.05?targetFov:fov;
-    if(camera.fov!==finalFov||camera.aspect!==aspect){
+    // Preserve close-wall clearance while improving outdoor depth precision.
+    const clip=first ? .045 : .045 + .195*T.MathUtils.smoothstep(reach,.8,2.8);
+    if(camera.fov!==finalFov||camera.aspect!==aspect||camera.near!==clip){
+       camera.near=clip;
        camera.aspect=aspect;camera.fov=finalFov;camera.updateProjectionMatrix()
     }
     if(shift){

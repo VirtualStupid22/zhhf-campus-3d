@@ -74,10 +74,13 @@ export function resolveStarts(spec,points,cores,bays,entrances){
  }
  const findPlace=name=>requireIndex(points,p=>p.name===name,name);
  const findCore=k=>requireIndex(cores,c=>c.k===k,k);
- for(const {id,label,look,north,target} of spec.outdoor||[]){
+ for(const {id,label,look,north,target,spawnHeight} of spec.outdoor||[]){
     if(target?.building!=null)findCore(target.building);
     const dest=target?.place?'p'+findPlace(target.place):target?.building!=null?'b'+target.building:'';
-    put(id,{kind:'outside',label,position:points[findPlace(label)].p,look:north?N(...north):look,dest})
+    // Navigation stores unsigned heights; a sunken bridge needs its real deck elevation.
+    const position=[...points[findPlace(label)].p];
+    if(Number.isFinite(spawnHeight))position[2]=spawnHeight;
+    put(id,{kind:'outside',label,position,look:north?N(...north):look,dest})
  }
  if(spec.dorm&&entrances?.[spec.dorm.building]){
     const d=spec.dorm,entry=entrances[d.building];

@@ -702,7 +702,9 @@ function main() {
       const action = (ov?.action || '').trim();
       if (action === 'ignore') continue;
 
-      const info = enrichPoly(pts);
+      // Align the front dorm with the north edge of the stepped terrace.
+      // Apply before enrichment so bounds, labels, interiors and mesh agree.
+      const info = enrichPoly(ov?.id === 'staff_dorm_a' ? pts.map(([x,y]) => [x,y+6]) : pts);
       if (action.startsWith('area:')) {
         const kind = action.slice(5).trim();
         const entry = {

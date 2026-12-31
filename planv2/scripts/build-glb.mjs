@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { writeGlb, mergeExternalGlb } from './glb-writer.mjs';
 
 const require = createRequire(import.meta.url);
+const { difference } = require('../work/node_modules/polygon-clipping');
 const THREE = require('../work/node_modules/three');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -296,7 +297,7 @@ class GeoBuilder {
   }
 
   // Hollow parapet ring between outer and inset inner ring
-  parapet(matName, ring, z0, z1, thickness = 0.45) {
+  parapet(matName, ring, z0, z1, thickness = 0.45, opening = null) {
     const outer = cleanCCW(ring);
     const inner = polyInset(outer, thickness);
     if (outer.length < 3 || inner.length !== outer.length) return;
@@ -304,6 +305,7 @@ class GeoBuilder {
       const j = (i + 1) % outer.length;
       const [ox0, oy0] = outer[i], [ox1, oy1] = outer[j];
       const [ix0, iy0] = inner[i], [ix1, iy1] = inner[j];
+      if (opening?.(outer[i], outer[j])) continue;
       this.quad3(matName, [ox0, z0, -oy0], [ox1, z0, -oy1], [ox1, z1, -oy1], [ox0, z1, -oy0]);
       this.quad3(matName, [ix1, z0, -iy1], [ix0, z0, -iy0], [ix0, z1, -iy0], [ix1, z1, -iy1]);
       this.quad3(matName, [ox0, z1, -oy0], [ox1, z1, -oy1], [ix1, z1, -iy1], [ix0, z1, -iy0]);
@@ -701,10 +703,21 @@ function buildMainGate(gb, b) {
   ];
   for (const [bu, bh] of blockSpecs) {
     const [sbx, sby] = toMap(bu, frontDirV * (depth * 0.5 + 11.5));
-    gb.obbBox('PlasterWarm', sbx, sby, baseZ + 0.02, baseZ + bh, 1.35, 1.25, yaw + 0.18);
-    gb.tiltedRect('SealRed', sbx, sby, baseZ + bh + 0.06, 1.12, 1.05, yaw, 0.28, 0);
-    gb.tiltedRect('PlasterWarm', sbx, sby, baseZ + bh + 0.10, 0.84, 0.78, yaw, 0.28, 0);
-    gb.tiltedRect('SealRed', sbx, sby, baseZ + bh + 0.13, 0.48, 0.48, yaw, 0.28, 0);
+    // A single pitched cap with inlaid bands: no zero-thickness boxes or stacked faces.
+    const angle = yaw + 0.18, ca = Math.cos(angle), sa = Math.sin(angle);
+    const corners = (w, d, top = true) => [[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v]) =>
+      [sbx + ca*u - sa*v, top ? baseZ + bh + v * Math.tan(0.28) : baseZ + 0.02, -sby - sa*u - ca*v]);
+    const foot = corners(0.675, 0.625, false);
+    const rings = [corners(0.675,0.625), corners(0.56,0.525), corners(0.42,0.39), corners(0.24,0.24)];
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      gb.quad3('PlasterWarm', foot[i], foot[j], rings[0][j], rings[0][i]);
+      for (let k = 0; k < 3; k++) {
+        const outer = rings[k], inner = rings[k + 1];
+        gb.quad3(k === 1 ? 'SealRed' : 'PlasterWarm', outer[i], outer[j], inner[j], inner[i]);
+      }
+    }
+    gb.quad3('SealRed', ...rings[3]);
   }
 
   // Short rooftop flagpole + red flag mounted directly on TOP CENTER of the South Gate roof (e1a462, 5b920d)
@@ -1273,14 +1286,15 @@ function buildDiningBuilding(gb, b) {
     gb.obbBox('Walkway', 118.0, 20.4, 0.04, 0.24, 46.0, 2.8, 0);
     gb.obbBox('Walkway', 95.8, 31.0, 0.04, 0.24, 2.8, 22.0, 0);
     // Lakeside planters along the asphalt apron edge
-    for (const px of [104, 114, 124, 134]) {
+    for (const px of [104, 114, 124]) {
       gb.obbBox('Stone', px, 21.8, 0.12, 0.48, 3.6, 1.4, 0);
       gb.obbBox('RoofGreen', px, 21.8, 0.48, 0.85, 3.0, 1.0, 0);
     }
-    // Iconic lakeside white exterior grand staircase descending from 2F colonnade (z=4.55m) down to the dark asphalt apron (zoom_lake_north.jpg!)
-    gb.straightStair('PlasterWarm', 124.0, 36.5, 0.08, 136.5, 36.5, 4.55, 4.4, 18, {
-      railMat: 'DarkPlinth', sideWallMat: 'PlasterWarm', railH: 1.0,
-    });
+    // Separate entrance from the apron, with a mid-flight landing.
+    const options = { railMat: 'DarkPlinth', sideWallMat: 'PlasterWarm' };
+    gb.straightStair('PlasterWarm', 135, 13, 0.06, 135, 19.5, 2.93, 5, 16, options);
+    gb.obbBox('Walkway', 135, 20.5, 2.53, 2.93, 5, 2, 0);
+    gb.straightStair('PlasterWarm', 135, 21.5, 2.93, 135, 28, 5.8, 5, 16, options);
     return;
   }
 
@@ -1340,6 +1354,60 @@ function addOpenEdgeRail(gb, ring, zDeck, { spacing = 4.0, height = 0.98, inward
       gb.obbBox('DarkPlinth', ax + (bx - ax) * t, ay + (by - ay) * t, zDeck, zDeck + height, 0.07, 0.07, yaw);
     }
   }
+}
+
+// North-shore junction: a planted square, two shallow flights, then the hall landing.
+// Plan coordinates in metres; the open bays underneath remain pedestrian space.
+function buildLakesideTerrace(gb) {
+  const deck = [[80,28],[106,28],[106,59],[90,59],[90,53],[80,53]];
+  gb.extrude('PlasterWarm', deck, 3.98, 4.54, { bottom: true });
+  gb.extrude('Walkway', deck, 4.54, 4.6);
+  const rail = (x,y,u,v,z) => {
+    const len = Math.hypot(u-x,v-y), yaw = Math.atan2(v-y,u-x);
+    for (const h of [0.5,1]) gb.obbBox('DarkPlinth',(x+u)/2,(y+v)/2,z+h-.055,z+h,len,.065,yaw);
+    const n = Math.ceil(len/2.6);
+    for (let i=0;i<=n;i++) gb.obbBox('DarkPlinth',x+(u-x)*i/n,y+(v-y)*i/n,z,z+1,.07,.07,yaw);
+  };
+  for (const edge of [[80,28,106,28],[80,28,80,42.5],[80,51.5,80,53],[80,53,90,53],
+    [90,53,90,59],[90,59,106,59],[106,59,106,41]]) rail(...edge,4.6);
+  for (const [x,y,w,d] of [[95,48,8,8],[91,30,16,2.5],[82,36,2,8]]) {
+    gb.obbBox('Stone',x,y,4.6,5,w,d,0);
+    gb.obbBox('RoofGreen',x,y,5,5.55,w-.55,d-.55,0);
+  }
+  // Continuous soffit beneath the low risers; no wall across the path below.
+  for (const [x0,x1,h0,h1] of [[106,115,4.6,5.2],[115,120,5.2,5.2],[120,129,5.2,5.8],[129,138.3,5.8,5.8]]) {
+    const mid=(x0+x1)/2;
+    if (h1===h0) {
+      gb.obbBox('Walkway',mid,34.5,h0-.62,h0,x1-x0,13,0);
+      for (const y of x0 === 129 ? [28.12] : [28.12,40.88]) {
+        if (y<30 && x0===129) {
+          rail(x0,y,132.5,y,h0); rail(137.5,y,x1,y,h0);
+        } else rail(x0,y,x1,y,h0);
+      }
+    } else {
+      gb.straightStair('Walkway',x0,34.5,h0,x1,34.5,h1,13,6,{solidUnder:false,railMat:'DarkPlinth'});
+      gb.quad3('PlasterWarm',[x0,h0-.62,-28],[x0,h0-.62,-41],[x1,h1-.62,-41],[x1,h1-.62,-28]);
+      for(let i=0;i<6;i++){
+        const x=x0+i*1.5,h=h0+i*.1;
+        for(const y of [28,41]) gb.quad3('PlasterWarm',[x,h-.62,-y],[x+1.5,h-.52,-y],[x+1.5,h+.1,-y],[x,h+.1,-y]);
+        gb.obbBox('Stone',x+.09,34.5,h+.101,h+.114,.16,12.7,0);
+      }
+    }
+  }
+  // Return around the L-shaped dining hall, stopping short of the dorm facade.
+  const returnDeck = [[138.3,35.8],[161.3,35.8],[161.3,42.8],[129,42.8],[129,41],[138.3,41]];
+  // Only the level landing extends north: keep the shallow flights unobstructed.
+  gb.extrude('Walkway',returnDeck,5.18,5.8,{bottom:true});
+  rail(129,42.8,161.3,42.8,5.8);
+  rail(129,41,129,42.8,5.8);
+  for (const x of [145,157]) gb.obbBox('PlasterWarm',x,41,0,5.18,1,1,0);
+  // A low planted square and clipped hedges, leaving the west entry free.
+  for (const [x,y] of [[92.8,46.4],[96,46.2],[93.6,49.4],[97.2,49.5],[95,48]])
+    gb.sphere('LeafA',x,y,5.68,1.55,1,.92,.52,0);
+  for (let x=84;x<99;x+=1.5) gb.sphere('LeafB',x,30,5.52,1.04,1,.8,.62,0);
+  for(const [x,y,h] of [[81,29,3.98],[81,41,3.98],[92,29,3.98],[92,41,3.98],[104,29,3.98],[104,40,3.98],
+    [116,29,4.58],[116,40,4.58],[130,29,5.18],[130,40,5.18],[137,40,5.18],[94,56,3.98],[104,56,3.98]])
+    gb.obbBox('PlasterWarm',x,y,0,h,1,1,0);
 }
 
 function buildCorridorOrBridge(gb, b) {
@@ -1478,8 +1546,8 @@ function buildCorridorOrBridge(gb, b) {
     // 2) Continuous North-Shore 2F White Colonnade (Library NE -> dorm_s1 south front -> staff_canteen 2F, pano_01 & zoom_lake_north)
     //    LIGHT-GREY stone skybridge walkway on top, narrow green hedge ONLY on south lakeside edge (-1)!
     addGroundedColonnade(-18.0, 54.0, 24.0, 49.0, 8.8, 4.55, { hedgeSide: -1, louvers: true, portals: 0 });
-    addGroundedColonnade(22.0, 49.0, 96.0, 47.0, 9.0, 4.55, { hedgeSide: -1, louvers: true, portals: 0 });
-    addGroundedColonnade(94.0, 47.0, 138.0, 40.0, 9.2, 4.55, { hedgeSide: -1, louvers: true, portals: 0 });
+    addGroundedColonnade(22, 49, 80, 47, 9, 4.55, { hedgeSide: -1 });
+    buildLakesideTerrace(gb);
 
     // 3) RESTORED Continuous Rear 2F Elevated Skybridge & Terrace Platform behind Library (pano_06_nw_ya340_pi45.jpg):
     //    Plugs 100% FLUSH into Library's northern 2F circular terrace (z=4.60m, R=33.8m) and spans continuously north into
@@ -1772,7 +1840,14 @@ function buildGroundAndRoads(scene, campus) {
   }
 
   // Library circular plaza paving + concentric curved granite accent bands (z = 0.175, clean separation from axisBridge!)
-  gb.flatPoly('Walkway', [[-102, -32], [4, -32], [4, 42], [-102, 42]], 0.175, true, 0.12);
+  // Pools cross the paving boundary, so they are not valid interior holes.
+  const pools = campus.waters.filter(w => w !== lake).map(w => [cleanCCW(w.polygon)]);
+  const pave = (outline, height) => {
+    for (const [outer, ...holes] of difference([outline], ...pools)) {
+      gb.flatPoly('Walkway', outer, height, true, 0.12, holes);
+    }
+  };
+  pave([[-102, -32], [4, -32], [4, 42], [-102, 42]], 0.175);
   gb.annulus('DarkStone', -51.5, 37.5, 38.6, 39.8, 0.175, 0.210, 40, { top: true, outer: false, inner: false, a0: Math.PI * 0.95, a1: Math.PI * 2.05 });
   gb.annulus('DarkStone', -51.5, 37.5, 44.5, 45.4, 0.175, 0.210, 40, { top: true, outer: false, inner: false, a0: Math.PI * 1.05, a1: Math.PI * 1.95 });
 
@@ -1784,7 +1859,7 @@ function buildGroundAndRoads(scene, campus) {
     const plazaRect = [axPt(-35, 182), axPt(33, 182), axPt(33, 232), axPt(-35, 232)];
     gb.flatPoly('Walkway', plazaRect, 0.155, true, 0.12);
     const axisBridge = [axPt(-22, 232), axPt(19, 232), axPt(19, 276), axPt(-22, 276)];
-    gb.flatPoly('Walkway', axisBridge, 0.155, true, 0.12);
+    pave(axisBridge, 0.155);
     // Symmetric narrow planter strips flanking the central stone walkway between West Pool & East Pool (pano_05, pano_06)
     for (const sideU of [-20.5, 17.5]) {
       const [px, py] = axPt(sideU, 254);
@@ -1961,7 +2036,9 @@ function buildEastTrack(scene, track) {
 
   // Concrete elevated deck slab
   gb.extrude('PlasterWarm', ring, DECK_BOT, DECK_TOP, { top: true, bottom: true, wall: true });
-  gb.parapet('Stone', ring, DECK_TOP, DECK_TOP + 1.05, 0.55);
+  // Leave the surveyed notch open; retain the inset parapet on the rest of the oval.
+  gb.parapet('Stone', ring, DECK_TOP, DECK_TOP + 1.05, 0.55,
+    ([x,y],[u,v]) => Math.abs(y-14.55)<.3 && Math.abs(v-14.55)<.3 && Math.min(x,u)>194 && Math.max(x,u)<205);
 
   // Piloti columns grid + recessed inner DarkPlinth service core
   gb.extrude('DarkPlinth', polyInset(ring, 10.0), 0.0, DECK_BOT, { top: false });
@@ -1985,13 +2062,17 @@ function buildEastTrack(scene, track) {
   // Support wall underneath ramp
   gb.quad3('PlasterWarm', [rX0, 0, -(rY - hw)], [rX1, 0, -(rY - hw)], [rX1, TRACK_Z, -(rY - hw)], [rX0, 0.02, -(rY - hw)]);
   gb.quad3('PlasterWarm', [rX1, 0, -(rY + hw)], [rX0, 0, -(rY + hw)], [rX0, 0.02, -(rY + hw)], [rX1, TRACK_Z, -(rY + hw)]);
-  // Concrete grand access staircase climbing up to elevated East Track on SW edge — shifted south to y = -14.0
-  // (13m+ clear of staff_canteen y >= -1.0, ZERO building clipping!) with grounded landing platforms
-  gb.obbBox('Walkway', 174.5, -14.0, -0.35, 0.08, 6.0, 9.6, 0);
-  gb.straightStair('Stone', 177.5, -14.0, 0.08, 193.5, -14.0, TRACK_Z, 7.6, 18, {
-    railMat: 'Metal', sideWallMat: 'PlasterWarm', railH: 1.05,
-  });
-  gb.obbBox('PlasterWarm', 195.5, -14.0, DECK_BOT, DECK_TOP, 5.0, 9.2, 0);
+  // Rise north from the south service road, between the hall and the track return.
+  gb.obbBox('Walkway',199.5,-1.7,-.15,.14,10,3.4,0);
+  const stairs = {railMat:'Metal', sideWallMat:'PlasterWarm',railH:1.05};
+  gb.straightStair('Stone',199.5,0,.14,199.5,5.8,2.17,9,12,stairs);
+  gb.obbBox('PlasterWarm',199.5,6.8,0,2.17,9,2,0);
+  gb.straightStair('Stone',199.5,7.8,2.17,199.5,13.6,DECK_TOP,9,12,stairs);
+  gb.obbBox('Walkway',199.5,14.2,DECK_BOT,4.215,9,1.2,0);
+  for (const x of [195.12,203.88]) {
+    gb.obbBox('Metal',x,6.8,3.14,3.28,.09,2,0);
+    gb.obbBox('Metal',x,14.2,5.17,5.31,.09,1.2,0);
+  }
 
   // 8-lane red oval running track (outer 106 x 182 m)
   const outerOval = ovalRing(CX, CY, 53.0, 91.0, 76.0, 32);
@@ -2465,6 +2546,8 @@ function buildTreesAndLamps(scene, campus) {
     if (trackRing && pointInPolygon([x, y], trackRing)) return true;
     for (const r of bldRings) if (pointInPolygon([x, y], r)) return true;
     for (const w of waterRings) if (pointInPolygon([x, y], w)) return true;
+    if (x>78 && x<141 && y>11 && y<60) return true;
+    if (x>192 && x<207 && y>-6 && y<17) return true;
     // Keep basketball / tennis courts clear
     if (x > -249 && x < -176 && y > 24 && y < 58) return true;
     if (x > -226 && x < -184 && y > -83 && y < -52) return true;
@@ -2766,6 +2849,12 @@ function buildGroundJson(campus) {
     }
   }
 
+  // Mirror the two flights, level landing and track entrance in the routing grid.
+  for (let y=0;y<=15;y++) {
+    const t = Math.min(1,y/5.8) + Math.max(0,Math.min(1,(y-7.8)/5.8));
+    for (let x=196;x<=203;x++) grid[(y-Y)*W+x-X] = 256 + Math.round((.14+2.03*t)*20);
+  }
+
   // RLE encode
   const runs = [];
   let cur = grid[0], count = 1;
@@ -2780,7 +2869,7 @@ function buildGroundJson(campus) {
   runs.push(count, cur);
 
   const places = [
-    ['南门校门', 24, -306],
+    ['南门校门', 23, -306],
     ['图书馆广场', -52, -26],
     ['教学楼1区', -28, -72],
     ['教学楼2区', 46, -172],
@@ -2789,7 +2878,7 @@ function buildGroundJson(campus) {
     ['体育馆', 256, -38],
     ['食堂广场', -62, 130],
     ['学生宿舍区', -130, 108],
-    ['东西区连桥', 142, -62],
+    ['东西区连桥', 142, -60],
     ['中心湖畔', 98, -96],
   ];
 
@@ -2798,7 +2887,7 @@ function buildGroundJson(campus) {
 
 function buildCampusSpec(campus) {
   const outdoor = [
-    { id: 'gate',    label: '南门校门',   look: [21, -271, 10.5],  target: { place: '图书馆广场' } },
+    { id: 'gate',    label: '南门校门',   spawnHeight: 4.22, look: [15.45, -271, 10.5],  target: { place: '图书馆广场' } },
     { id: 'library', label: '图书馆广场', look: [-50, 38, 6.2],    target: { place: '食堂广场' } },
     { id: 'teach1',  label: '教学楼1区',  look: [-16, -124, 6.2],  target: { place: '图书馆广场' } },
     { id: 'teach2',  label: '教学楼2区',  look: [74, -148, 5.5],   target: { place: '中心湖畔' } },
@@ -2807,7 +2896,7 @@ function buildCampusSpec(campus) {
     { id: 'gym',     label: '体育馆',     look: [258, -88, 6.2],   target: { place: '东操场' } },
     { id: 'canteen', label: '食堂广场',   look: [-108, 130, 4.2],  target: { place: '图书馆广场' } },
     { id: 'dorm',    label: '学生宿舍区', look: [-182, 118, 7.5],  target: { place: '食堂广场' } },
-    { id: 'bridge',  label: '东西区连桥', look: [92, -52, 3.0],    target: { place: '中心湖畔' } },
+    { id: 'bridge',  label: '东西区连桥', spawnHeight: -1.10, look: [133, -61.8, 0.25],    target: { place: '中心湖畔' } },
     { id: 'lake',    label: '中心湖畔',   look: [138, -50, 3.2],   target: { place: '东西区连桥' } },
   ];
 
