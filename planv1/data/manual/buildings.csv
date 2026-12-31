@@ -1,0 +1,46 @@
+# 华师珠海附中手工建筑补充与覆盖表（兼容 iSchool-3D 字段风格）
+# 用法说明：
+# 1. 填 osm_id：覆盖对应 OSM 建筑的楼名、分区、类型、层数、层高、架空起始高度（x/y/width/depth/yaw 留空）
+# 2. action 留空表示普通建筑；填 area:track / area:pitch / area:green / area:water 可将误标为 building 的 OSM 要素转回场地；填 ignore 可忽略
+# 3. osm_id 留空：新增 OSM 缺失的矩形建筑，填写局部米制坐标 x(东),y(北),width,depth,yaw(度)
+id,osm_id,action,name,zone,category,floors,floor_height,base_height,x,y,width,depth,yaw,roof,evidence,notes
+# --- 误标修正（架空东操场：底层架空柱阵 + 顶面400m跑道与看台） ---
+east_track,1160661026,area:track,东操场,east,sports,,,,,,,,flat,W_gym_01,底层整层架空柱阵+顶面标准田径场与西侧看台雨棚
+# --- 特殊构筑物（校门 / 连廊 / 桥） ---
+main_gate,1160662312,,南门校门,west,gate,1,14.5,0,,,,,,flat,W_gate_03+04+05,现代岭南红砖8柱通透超宽横梁门楼+东西翼楼+校名牌+旗杆
+corridor_canteen,1160662298,,食堂连廊,west,corridor,1,1.4,3.8,,,,,,flat,osm_estimate,二层架空天桥连廊
+corridor_main,1160684129,,校园二层连廊,west,corridor,1,1.4,3.8,,,,,,flat,osm_layer2,OSM layer=2 校园二层架空大平台/连廊
+east_west_bridge,1160668483,,东西区连桥,shared,bridge,1,1.2,0.6,,,,,,flat,osm_estimate,跨水体连接东西两区桥梁
+# --- 教学楼 1 区（航拍实景核实：4层+屋顶光伏） ---
+teach_1a,1160662304,,教学楼1区A栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+04,航拍核实4层+屋顶光伏板
+teach_1b,1160662294,,教学楼1区B栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+04,航拍核实4层+屋顶光伏板
+teach_1c,1160662291,,教学楼1区C栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+04,航拍核实4层+屋顶光伏板
+teach_1d,1160662290,,教学楼1区D栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+04,航拍核实4层+屋顶光伏板
+teach_1e,1160662292,,教学楼1区E栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+04,航拍核实4层+屋顶光伏板
+teach_1_spine,1160663588,,教学楼1区主连廊,west,teaching,4,3.9,0,,,,,,flat,W_gym_03,贯穿教学楼1区4层主轴连廊
+# --- 教学楼 2 区（航拍实景核实：4层+屋顶光伏） ---
+teach_2a,1160671195,,教学楼2区A栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+02,航拍核实4层+屋顶光伏板
+teach_2b,1160662303,,教学楼2区B栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+02,航拍核实4层+屋顶光伏板
+teach_2c,1160662299,,教学楼2区C栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+02,航拍核实4层+屋顶光伏板
+teach_2d,1160662295,,教学楼2区D栋,west,teaching,4,3.9,0,,,,,,flat,W_gym_03+02,航拍核实4层+屋顶光伏板
+teach_2_spine,1160663587,,教学楼2区主连廊,west,teaching,4,3.9,0,,,,,,flat,W_gym_03,贯穿教学楼2区4层主轴连廊
+# --- 图书馆 / 演艺中心 / 体育馆（实景核实层高与体量） ---
+library_east,1160662289,,图书馆东翼,west,library,3,4.5,0,,,,,,flat,W_gym_01+03,航拍核实约3层环形主体
+library_west,1160662305,,图书馆西翼,west,library,3,4.5,0,,,,,,flat,W_gym_01+03,航拍核实约3层环形主体
+performing_arts,1160662308,,演艺中心,west,admin,3,5.6,0,,,,,,flat,W_arts_05+W_gym_04,实景核实回字形红砖+竖向红褐格栅+底层深灰基座，总高~16.8m
+gymnasium,1160662288,,体育馆,east,sports,3,5.6,0,,,,,,flat,W_gym_01+02,实景核实红砖包框大跨度平顶+双采光屋面板带+深灰百叶，总高~16.8m
+# --- 食堂（航拍实景核实：2层+屋顶绿化） ---
+canteen_1,1160662302,,食堂1,west,dining,2,4.5,0,,,,,,flat,W_gym_01+04,航拍核实2层+屋顶绿化
+canteen_2,1160662310,,食堂2,west,dining,2,4.5,0,,,,,,flat,W_gym_01+04,航拍核实2层+屋顶绿化
+staff_canteen,1160661517,,教工餐厅,east,dining,2,4.5,0,,,,,,flat,W_gym_01,航拍核实2层+屋顶绿化
+# --- 学生宿舍（航拍实景核实：6层+屋顶光伏） ---
+dorm_s1,1160662293,,学生宿舍1栋,west,dorm,6,3.3,0,,,,,,flat,W_gym_01+04,航拍核实6层+屋顶光伏
+dorm_s2,1160662307,,学生宿舍2栋,west,dorm,6,3.3,0,,,,,,flat,W_gym_01+04,航拍核实6层+屋顶光伏
+dorm_s3,1160662296,,学生宿舍3栋,west,dorm,6,3.3,0,,,,,,flat,W_aerial_03,航拍核实6层+屋顶光伏
+dorm_s4,1160662311,,学生宿舍4栋,west,dorm,6,3.3,0,,,,,,flat,W_aerial_03,航拍核实6层+屋顶光伏
+dorm_s5,1160662297,,学生宿舍5栋,west,dorm,6,3.3,0,,,,,,flat,W_aerial_03,航拍核实6层+屋顶光伏
+dorm_s6,1160662306,,学生宿舍6栋,west,dorm,6,3.3,0,,,,,,flat,W_aerial_03,航拍核实6层+屋顶光伏
+# --- 教工宿舍 ---
+staff_dorm_a,1160661516,,教工宿舍A栋,east,dorm,6,3.2,0,,,,,,flat,W_gym_01,6层教工宿舍
+staff_dorm_b,1160661518,,教工宿舍B栋,east,dorm,6,3.2,0,,,,,,flat,W_gym_01,6层教工宿舍
+staff_dorm_c,1160661515,,教工宿舍C栋,east,dorm,6,3.2,0,,,,,,flat,W_gym_01,6层教工宿舍

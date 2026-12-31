@@ -1,0 +1,19 @@
+# Private references & handover archives
+references/
+zhhf-planv2-handover.zip
+*.zip
+
+# Temporary / local scripts
+planv1/新建 文本文档.bat
+
+# Dependencies & build artifacts
+node_modules/
+dist/
+.vite/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env*
+.DS_Store
+Thumbs.db

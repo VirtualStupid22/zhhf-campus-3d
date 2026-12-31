@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "description": "外部 .glb 地标与角色模型挂点配置（局部米制坐标：x东, y北, z高；yawDeg 为绕竖轴逆时针角度）。将 .glb 放到 public/models/ 并把 enabled 设为 true 即可加载。",
+  "avatar": {
+    "url": "/models/avatar.glb",
+    "enabled": false,
+    "scale": 1,
+    "yOffset": 0
+  },
+  "landmarks": [
+    {
+      "id": "main_gate_sign",
+      "name": "南门校名立体字牌（外部 .glb 预留）",
+      "url": "/models/gate_sign.glb",
+      "enabled": false,
+      "position": [25.2, -286.5, 11.5],
+      "yawDeg": 12.3,
+      "scale": 1
+    },
+    {
+      "id": "library_sculpture",
+      "name": "图书馆前广场雕塑（外部 .glb 预留）",
+      "url": "/models/sculpture.glb",
+      "enabled": false,
+      "position": [-52, 8, 0],
+      "yawDeg": 0,
+      "scale": 1
+    }
+  ]
+}
