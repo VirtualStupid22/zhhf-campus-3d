@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {kickMotion,kickPower} from './kick-pose.js';
 
-const clamp=T.MathUtils.clamp,CX=254,CZ=-74,FLOOR=4.24,WIDTH=29,LENGTH=47,radius=.24,base=FLOOR+radius;
+const clamp=T.MathUtils.clamp,CX=254,CZ=-74,FLOOR=1.72,WIDTH=29,LENGTH=47,radius=.24,base=FLOOR+radius;
 const RING_Y=FLOOR+.03,SHADE_Y=FLOOR+.025,GUIDE_Y=FLOOR+.035;
 const names=['比赛球','蓝色练习球','橙色练习球'];
 const ballColors=[0xffffff,0x54dfff,0xffa04d];

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 CX, CZ = 254., -74.
 WIDTH, LENGTH = 29., 47.
-R, FLOOR = .24, 4.24
+R, FLOOR = .24, 1.72
 BASE = FLOOR + R
 POST, BAR = 3.66, 2.70
 STEP = 1 / 30
@@ -117,7 +117,7 @@ class Pitch:
         if not p.pose:
             return False
         x, y, z = p.pose[:3]
-        return (x/50-CX)**2 + (z/50-CZ)**2 < 100**2 and 2 <= y/50 <= 28
+        return (x/50-CX)**2 + (z/50-CZ)**2 < 100**2 and FLOOR - 1.5 <= y/50 <= FLOOR + 24
 
     def kick(self, p, args, now):
         if len(args) != 4 or not all(type(v) is int for v in args):

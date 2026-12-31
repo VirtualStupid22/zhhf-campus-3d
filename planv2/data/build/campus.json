@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T07:14:22.673Z",
+  "generatedAt": "2026-12-31T09:11:43.101Z",
   "origin": {
     "name": "华中师范大学珠海附属中学",
     "lat": 22.163495,
@@ -2756,15 +2756,15 @@
     {
       "id": "staff_canteen",
       "osmId": "1160661517",
-      "name": "教工餐厅",
+      "name": "第五第六食堂",
       "zone": "east",
       "category": "dining",
       "floors": 2,
-      "floorHeight": 4.5,
+      "floorHeight": 4.2,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_01",
-      "notes": "航拍核实2层+屋顶绿化",
+      "evidence": "user_photo_03+04",
+      "notes": "2层食堂(1F 4.2m对齐东操场2F入口，总高8.4m)，屋顶为开放石材大广场，西接浅阶高平台、东与东操场观众台顶部无缝平齐相连",
       "polygon": [
         [
           161.941,
@@ -6699,8 +6699,8 @@
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03",
-      "notes": "贯穿教学楼1区4层主轴连廊",
+      "evidence": "S_L653+9fd565cd",
+      "notes": "贯穿教学楼1区4层主轴连廊(2F平台上露3层)",
       "polygon": [
         [
           -66.094,
@@ -6747,12 +6747,12 @@
       "name": "教学楼1区A栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+04",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           -34.743,
@@ -6799,12 +6799,12 @@
       "name": "教学楼1区B栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+04",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           -44.547,
@@ -6851,12 +6851,12 @@
       "name": "教学楼1区C栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+04",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           -53.527,
@@ -6911,12 +6911,12 @@
       "name": "教学楼1区D栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+04",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           -62.022,
@@ -6971,12 +6971,12 @@
       "name": "教学楼1区E栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+04",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           -71.321,
@@ -7027,8 +7027,8 @@
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03",
-      "notes": "贯穿教学楼2区4层主轴连廊",
+      "evidence": "S_L653+9fd565cd",
+      "notes": "贯穿教学楼2区4层主轴连廊(2F平台上露3层)",
       "polygon": [
         [
           63.094,
@@ -7083,12 +7083,12 @@
       "name": "教学楼2区A栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+02",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           59.29,
@@ -7135,12 +7135,12 @@
       "name": "教学楼2区B栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+02",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           107.146,
@@ -7187,12 +7187,12 @@
       "name": "教学楼2区C栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+02",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           41.207,
@@ -7247,12 +7247,12 @@
       "name": "教学楼2区D栋",
       "zone": "west",
       "category": "teaching",
-      "floors": 4,
+      "floors": 5,
       "floorHeight": 3.9,
       "baseHeight": 0,
       "roof": "flat",
-      "evidence": "W_gym_03+02",
-      "notes": "航拍核实4层+屋顶光伏板",
+      "evidence": "S_L653+420c967c",
+      "notes": "实景+4层天桥核实5层(2F平台上露4层)+屋顶光伏板",
       "polygon": [
         [
           32.784,

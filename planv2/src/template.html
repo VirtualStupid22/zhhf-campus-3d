@@ -290,6 +290,10 @@ nav{scrollbar-width:thin;scrollbar-color:#9dbbb4 transparent}
 #waterSetting #waterMode{cursor:pointer;padding:6px 8px;border:1px solid #a8d9d3;border-radius:9px;color:#124f50;background:#e5f6f2;font-size:13px;min-width:108px}
 #touchMenu #waterSetting{color:#25514e;background:#f1f8f7;border-radius:11px;padding:6px 10px;margin:8px 0}
 #perfPanel{max-height:calc(100dvh - 108px);overflow:auto}
+body :is(#walkExit,#tools) button.holidaySwitch{display:flex;align-items:center;gap:5px;color:#922336;background:#ffe6e7;font-weight:600}
+@media(max-width:1100px){.holidaySwitch svg{display:none}}
+#aboutCredit{grid-column:1/-1;font-size:11px;text-align:center;color:#405360;padding:5px 4px;border-top:1px solid #d7e5e2;margin-top:2px;border-radius:6px}
+.night #aboutCredit{color:#b6cadd;border-top-color:#bcd8fa26}
 </style></head><body>
 <div id="stage"></div><div id="labels" hidden></div>
 <header id="head"><h1>华师珠海附中 · 校园漫游</h1><small>斗门珠峰大道校区　·　实景测绘 · 三维漫游</small></header>
@@ -298,6 +302,7 @@ nav{scrollbar-width:thin;scrollbar-color:#9dbbb4 transparent}
 <details id="extras"><summary>更多</summary><div id="actions">
 <select id="sights" aria-label="选择校园视角"><option value="">切换视角</option></select>
 <button id="walk">步行上楼</button><button id="visit">进教学楼</button><button id="section">分层看</button><button id="paint" class="active" aria-pressed="true" title="彩色与白模切换">彩色</button><button id="trees" class="active" aria-pressed="true">树木</button><select id="pano" aria-label="打开对应的720云全景"><option value="">全景对照 ↗</option></select>
+<a id="aboutCredit" href="https://github.com/revalue-o/zh1z-campus" target="_blank" rel="noopener">引擎基于 zh1z-campus (MIT) ↗</a>
 </div></details></div>
 <section id="walkHeader">
 <div class="wMark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20h5v-5h5v-5h5V5h5M3 10l6-6M4 4h5v5"/></svg></div>
@@ -332,7 +337,7 @@ nav{scrollbar-width:thin;scrollbar-color:#9dbbb4 transparent}
 <div id="sliceHelp">点选房间到达门口　·　拖动旋转　·　滚轮缩放　·　房间划分为估算</div>
 <div id="flightBar"><span>WASD 移动　 Q 降 / E 升　 Shift 加速　 拖动转向　 滚轮进退　 Esc 退出</span><b id="altitude"></b></div>
 <div id="pad" aria-label="飞行方向"><button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyE" aria-label="上升">升</button><button data-key="KeyA" aria-label="向左">←</button><button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="向右">→</button><button data-key="KeyQ" aria-label="下降">降</button></div>
-<div id="info"></div><div id="foot">拖动旋转　·　滚轮缩放　·　右键平移　·　点选建筑</div><div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a target="_blank" rel="noopener" href="https://github.com/revalue-o/zh1z-campus">引擎参考 zh1z-campus (MIT) ↗</a></div>
+<div id="info"></div><div id="foot">拖动旋转　·　滚轮缩放　·　右键平移　·　点选建筑</div><div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a>　<a target="_blank" rel="noopener" href="https://github.com/revalue-o/zh1z-campus">引擎基于 zh1z-campus (MIT) ↗</a></div>
 <button id="meter" aria-pressed="false" aria-controls="perfPanel" title="性能监视器（P）"><svg width="15" height="14" viewBox="0 0 15 14"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M2 13V9M7 13V5M12 13V1"/></svg>性能 <kbd>P</kbd></button>
 <aside id="perfPanel" aria-label="画面与性能" hidden>
  <header><span>画面与性能</span><strong id="fps">静止</strong><button id="hideMeter" aria-label="关闭性能监视器">×</button></header>
